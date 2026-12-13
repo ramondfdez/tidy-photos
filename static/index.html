@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidy Photos</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">🗂️</span><span>Tidy Photos</span></div>
+    <div class="topbar-right">
+      <div class="safe-pill" data-i18n-title="safe.title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span data-i18n="safe.pill"></span>
+      </div>
+      <div class="lang-switch" role="group" data-i18n-aria="lang.label">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="es">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav data-i18n-aria="nav.steps">
+      <ol class="stepper" id="stepper">
+        <li data-step="1"><button type="button"><span class="dot">1</span><span class="label" data-i18n="step.1"></span></button></li>
+        <li data-step="2"><button type="button"><span class="dot">2</span><span class="label" data-i18n="step.2"></span></button></li>
+        <li data-step="3"><button type="button"><span class="dot">3</span><span class="label" data-i18n="step.3"></span></button></li>
+        <li data-step="4"><button type="button"><span class="dot">4</span><span class="label" data-i18n="step.4"></span></button></li>
+      </ol>
+    </nav>
+
+    <!-- Step 1: source -->
+    <section class="panel" data-panel="1">
+      <header>
+        <p class="eyebrow" data-i18n="step.of" data-n="1"></p>
+        <h1 data-i18n="s1.title"></h1>
+        <p class="lead" data-i18n="s1.lead"></p>
+      </header>
+
+      <label class="field-label" for="source" data-i18n="s1.label"></label>
+      <div class="path-field">
+        <span class="path-icon" aria-hidden="true">📁</span>
+        <input id="source" type="text" spellcheck="false" autocomplete="off" data-i18n-placeholder="s1.placeholder">
+        <button type="button" class="btn ghost small" data-pick="source" data-i18n="common.choose"></button>
+      </div>
+
+      <div id="scan-empty" class="empty-hint">
+        <div class="empty-icon" aria-hidden="true">🔍</div>
+        <span data-i18n-html="s1.empty"></span>
+      </div>
+
+      <div id="scan-result" hidden>
+        <div class="stats" id="scan-stats"></div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3 data-i18n="s1.chart"></h3>
+            <div class="legend">
+              <span><i class="photo"></i><span data-i18n="type.photo"></span></span>
+              <span><i class="video"></i><span data-i18n="type.video"></span></span>
+              <span><i class="other"></i><span data-i18n="type.other"></span></span>
+            </div>
+          </div>
+          <div class="chart" id="chart"></div>
+        </div>
+        <p class="note" id="s-undated" hidden></p>
+      </div>
+
+      <footer class="panel-actions">
+        <div class="right">
+          <button type="button" class="btn secondary" id="btn-scan" data-i18n="s1.scan"></button>
+          <button type="button" class="btn primary" id="btn-to-2" disabled><span data-i18n="common.continue"></span> <span aria-hidden="true">→</span></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Step 2: organization -->
+    <section class="panel" data-panel="2" hidden>
+      <header>
+        <p class="eyebrow" data-i18n="step.of" data-n="2"></p>
+        <h1 data-i18n="s2.title"></h1>
+        <p class="lead" data-i18n="s2.lead"></p>
+      </header>
+
+      <div class="organize">
+        <div class="choices">
+          <fieldset class="group">
+            <legend data-i18n="s2.structure"></legend>
+            <div class="option-grid">
+              <label class="option">
+                <input type="radio" name="mode" value="type_date" checked>
+                <span class="option-body">
+                  <span class="option-badge" data-i18n="s2.typeDate.badge"></span>
+                  <span class="option-icon" aria-hidden="true">🗂️</span>
+                  <span class="option-title" data-i18n="s2.typeDate.title"></span>
+                  <span class="option-desc" data-i18n-html="s2.typeDate.desc"></span>
+                  <span class="option-path" data-example="type_date"></span>
+                </span>
+              </label>
+              <label class="option">
+                <input type="radio" name="mode" value="date">
+                <span class="option-body">
+                  <span class="option-icon" aria-hidden="true">📅</span>
+                  <span class="option-title" data-i18n="s2.date.title"></span>
+                  <span class="option-desc" data-i18n="s2.date.desc"></span>
+                  <span class="option-path" data-example="date"></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend data-i18n="s2.grouping"></legend>
+            <div class="segmented">
+              <label><input type="radio" name="grouping" value="yearly"><span data-i18n="s2.grouping.yearly"></span></label>
+              <label><input type="radio" name="grouping" value="monthly" checked><span data-i18n="s2.grouping.monthly"></span></label>
+              <label><input type="radio" name="grouping" value="daily"><span data-i18n="s2.grouping.daily"></span></label>
+            </div>
+            <p class="hint" id="hint-grouping"></p>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend data-i18n="s2.duplicates"></legend>
+            <div class="segmented">
+              <label><input type="radio" name="duplicates" value="review" checked><span data-i18n="s2.dup.review"></span></label>
+              <label><input type="radio" name="duplicates" value="skip"><span data-i18n="s2.dup.skip"></span></label>
+            </div>
+            <p class="hint" id="hint-duplicates"></p>
+          </fieldset>
+        </div>
+
+        <aside class="preview" data-i18n-aria="s2.preview.label">
+          <div class="preview-head">
+            <h3 data-i18n="s2.preview.title"></h3>
+            <span class="muted small" data-i18n="s2.preview.sub"></span>
+          </div>
+          <div class="tree" id="tree"></div>
+        </aside>
+      </div>
+
+      <footer class="panel-actions">
+        <button type="button" class="btn ghost" data-go="1"><span aria-hidden="true">←</span> <span data-i18n="common.back"></span></button>
+        <div class="right">
+          <button type="button" class="btn primary" data-go="3"><span data-i18n="common.continue"></span> <span aria-hidden="true">→</span></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Step 3: destination -->
+    <section class="panel" data-panel="3" hidden>
+      <header>
+        <p class="eyebrow" data-i18n="step.of" data-n="3"></p>
+        <h1 data-i18n="s3.title"></h1>
+        <p class="lead" data-i18n-html="s3.lead"></p>
+      </header>
+
+      <label class="field-label" for="destination" data-i18n="s3.label"></label>
+      <div class="path-field">
+        <span class="path-icon" aria-hidden="true">📦</span>
+        <input id="destination" type="text" spellcheck="false" autocomplete="off">
+        <button type="button" class="btn ghost small" data-pick="destination" data-i18n="common.choose"></button>
+      </div>
+      <p class="msg" id="destination-msg" hidden></p>
+
+      <h3 class="section-title" data-i18n="s3.summary"></h3>
+      <dl class="summary" id="summary"></dl>
+
+      <div class="callout">
+        <span aria-hidden="true">🔒</span>
+        <span id="callout"></span>
+      </div>
+
+      <footer class="panel-actions">
+        <button type="button" class="btn ghost" data-go="2"><span aria-hidden="true">←</span> <span data-i18n="common.back"></span></button>
+        <div class="right">
+          <button type="button" class="btn primary large" id="btn-start" data-i18n="s3.start" disabled></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Step 4: progress and result -->
+    <section class="panel" data-panel="4" hidden>
+      <div id="run-progress" class="run">
+        <p class="eyebrow" id="run-phase"></p>
+        <h1 data-i18n="run.title"></h1>
+        <div class="phases">
+          <div class="phase" data-phase="hashing"><span class="phase-dot"></span><span data-i18n="run.phase.hashing"></span></div>
+          <div class="phase" data-phase="copying"><span class="phase-dot"></span><span data-i18n="run.phase.copying"></span></div>
+        </div>
+        <div class="big-pct"><span id="pct">0</span><small>%</small></div>
+        <div class="bar"><div class="bar-fill" id="bar"></div></div>
+        <div class="progress-meta"><span id="count"></span><span id="eta"></span></div>
+        <p class="current-file" id="current-file"></p>
+        <footer class="panel-actions centered">
+          <button type="button" class="btn danger" id="btn-cancel" data-i18n="run.cancel"></button>
+        </footer>
+      </div>
+
+      <div id="run-result" class="result" hidden>
+        <div class="result-icon" id="result-icon"></div>
+        <h1 id="result-title"></h1>
+        <p class="lead" id="result-lead"></p>
+        <div class="stats" id="result-stats"></div>
+        <p class="path-line"><code id="result-path"></code></p>
+        <footer class="panel-actions">
+          <button type="button" class="btn ghost" id="btn-new" data-i18n="result.new"></button>
+          <div class="right">
+            <button type="button" class="btn primary" id="btn-open" data-i18n="result.open"></button>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
