@@ -24,6 +24,8 @@ class SortTest(unittest.TestCase):
         create(self.source / "WhatsApp" / "IMG_20240315_101500.jpg", b"photo")
         create(self.source / "VID_20231201_090000.mp4", b"video")
         create(self.source / "receipt.pdf", b"pdf", datetime(2022, 5, 1, 12))
+        create(self.source / "WhatsApp Stickers" / "STK-20240102-WA0001.webp", b"sticker")
+        create(self.source / "Chats" / "STK-20240102-WA0002.webp", b"sticker2")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -34,9 +36,11 @@ class SortTest(unittest.TestCase):
         self.assertTrue((self.destination / "Photos/2024/2024-03/IMG_20240315_101500.jpg").is_file())
         self.assertTrue((self.destination / "Videos/2023/2023-12/VID_20231201_090000.mp4").is_file())
         self.assertTrue((self.destination / "Others/2022/2022-05/receipt.pdf").is_file())
+        self.assertTrue((self.destination / "Stickers/2024/2024-01/STK-20240102-WA0001.webp").is_file())
+        self.assertTrue((self.destination / "Stickers/2024/2024-01/STK-20240102-WA0002.webp").is_file())
         self.assertEqual(len(list((self.destination / "_REVIEW/Duplicates").iterdir())), 1)
-        self.assertEqual(result["by_type"], {"photo": 1, "video": 1, "other": 1})
-        self.assertEqual(len([p for p in self.source.rglob("*") if p.is_file()]), 4)
+        self.assertEqual(result["by_type"], {"photo": 1, "video": 1, "sticker": 2, "other": 1})
+        self.assertEqual(len([p for p in self.source.rglob("*") if p.is_file()]), 6)
 
     def test_daily_grouping_and_skipping_duplicates(self):
         result = sort_files(self.source, self.destination, grouping="daily", duplicates="skip")
@@ -53,7 +57,7 @@ class SortTest(unittest.TestCase):
     def test_analyze_counts_by_type_and_month(self):
         summary = analyze(self.source)
 
-        self.assertEqual(summary["by_type"], {"photo": 2, "video": 1, "other": 1})
+        self.assertEqual(summary["by_type"], {"photo": 2, "video": 1, "sticker": 2, "other": 1})
         self.assertEqual(summary["months"]["photo"], {"2024-03": 2})
         self.assertEqual(summary["undated"], 1)
 

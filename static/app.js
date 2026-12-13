@@ -6,10 +6,11 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const TYPES = {
   photo: { icon: "🖼️" },
   video: { icon: "🎬" },
+  sticker: { icon: "😊" },
   other: { icon: "📄" },
 };
 // Output folder names are the same in every UI language.
-const TYPE_FOLDERS = { photo: "Photos", video: "Videos", other: "Others" };
+const TYPE_FOLDERS = { photo: "Photos", video: "Videos", sticker: "Stickers", other: "Others" };
 
 const state = {
   step: 1,
@@ -198,7 +199,7 @@ function byYear() {
   for (const [type, months] of Object.entries(state.scan.months)) {
     for (const [ym, n] of Object.entries(months)) {
       const year = ym.slice(0, 4);
-      years[year] ??= { photo: 0, video: 0, other: 0 };
+      years[year] ??= Object.fromEntries(Object.keys(TYPES).map((type) => [type, 0]));
       years[year][type] += n;
     }
   }
@@ -215,7 +216,7 @@ function renderChart() {
       class: "bar-stack",
       style: `height:calc((100% - 20px) * ${total / max});animation-delay:${i * 30}ms`,
     });
-    for (const type of ["other", "video", "photo"]) {
+    for (const type of ["other", "sticker", "video", "photo"]) {
       if (years[year][type]) stack.append(el("div", { class: `seg ${type}`, style: `flex:${years[year][type]}` }));
     }
     const detail = Object.keys(TYPES).map((type) => `${t(`type.${type}`)}: ${fmtN(years[year][type])}`).join("\n");

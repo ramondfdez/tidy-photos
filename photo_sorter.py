@@ -6,9 +6,13 @@ Originals are only read: they are never moved or deleted.
 
 import argparse
 import csv
+import ctypes
+import ctypes.util
 import hashlib
+import os
 import re
 import shutil
+import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -19,7 +23,8 @@ PHOTOS = {
     ".tif", ".tiff", ".dng", ".raw", ".cr2", ".cr3", ".nef", ".arw",
 }
 VIDEOS = {".mp4", ".mov", ".m4v", ".3gp", ".avi", ".mkv", ".webm", ".mts", ".wmv"}
-TYPE_FOLDERS = {"photo": "Photos", "video": "Videos", "other": "Others"}
+TYPE_FOLDERS = {"photo": "Photos", "video": "Videos", "sticker": "Stickers", "other": "Others"}
+STICKER_MARKERS = ("sticker", "emoji")
 MODES = ("date", "type_date")
 GROUPINGS = ("yearly", "monthly", "daily")
 DUPLICATES = ("review", "skip")
@@ -54,7 +59,19 @@ def list_files(source: Path) -> list[Path]:
     )
 
 
+def is_sticker(path: Path) -> bool:
+    """Stickers and emojis (e.g. WhatsApp's `WhatsApp Stickers/` folder and `STK-…` files)."""
+    if any(marker in part.lower() for part in path.parent.parts for marker in STICKER_MARKERS):
+        return True
+    name = path.name.lower()
+    return path.suffix.lower() in PHOTOS and (
+        name.startswith("stk-") or any(marker in name for marker in STICKER_MARKERS)
+    )
+
+
 def file_type(path: Path) -> str:
+    if is_sticker(path):
+        return "sticker"
     extension = path.suffix.lower()
     if extension in PHOTOS:
         return "photo"
@@ -183,6 +200,26 @@ def find_duplicates(files, notify, cancel=None):
     return unique, duplicates
 
 
+_clonefile = None
+
+
+def clone_file(source: Path, target: Path) -> bool:
+    """Try an APFS copy-on-write clone: instant and uses no extra disk space."""
+    global _clonefile
+    if sys.platform != "darwin":
+        return False
+    if _clonefile is None:
+        libc = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
+        libc.clonefile.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint32]
+        _clonefile = libc.clonefile
+    return _clonefile(os.fsencode(source), os.fsencode(target), 0) == 0
+
+
+def copy_file(source: Path, target: Path) -> None:
+    if not clone_file(source, target):
+        shutil.copy2(source, target)
+
+
 def available_path(folder: Path, name: str) -> Path:
     target, index = folder / name, 1
     while target.exists():
@@ -250,7 +287,7 @@ def sort_files(
                 folder = relative_folder(file, file_date(file)[0], mode, grouping)
             copy = available_path(destination_path / folder, file.name)
             copy.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(file, copy)
+            copy_file(file, copy)
             result["bytes"] += copy.stat().st_size
             if kept:
                 result["duplicates"] += 1

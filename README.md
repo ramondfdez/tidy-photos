@@ -30,7 +30,7 @@ A 4-step wizard:
 1. **Source**: choose a folder (with the macOS picker or by typing the path) and analyze
    it: you get the number of photos, videos and other files, their size, and a chart per year.
 2. **Organization**: choose how to sort, with a live preview of the resulting folders:
-   - **By type and date**: `Photos/`, `Videos/` and `Others/`, and inside each one by date.
+   - **By type and date**: `Photos/`, `Videos/`, `Stickers/` and `Others/`, and inside each one by date.
    - **By date only**: everything together, by date.
    - Group dates by **year**, **year and month**, or **year, month and day**.
    - Exact duplicates: set them aside in `_REVIEW/Duplicates` or don't copy them.
@@ -42,6 +42,14 @@ Every run writes a `manifest.csv` recording where each copy came from.
 Dates are read from the file name (`IMG_20240315_…`, `2024-03-15 …`) and fall back to the
 file's modification date. Duplicates are detected by SHA-256, hashing only files that
 share the same size.
+
+Stickers and emojis (anything in a folder with "sticker" or "emoji" in its name, such as
+WhatsApp's `WhatsApp Stickers/`, or image files named `STK-…`) get their own `Stickers/`
+folder so they don't clutter your photos.
+
+On macOS with APFS, copies are made with copy-on-write clones: they are near-instant and use
+almost no extra disk space (a 50 GB library sorts in seconds). Elsewhere it falls back to a
+regular copy.
 
 ## Command line
 
@@ -69,8 +77,8 @@ python3 photo_sorter.py SOURCE DESTINATION \
 - The server listens only on `127.0.0.1` and validates the `Host` and `Origin` headers.
 - Originals are only opened for reading. The destination cannot be inside the source
   folder, nor contain it, and must be empty.
-- A full run needs free space roughly equal to the size of the source, since files are
-  copied rather than moved.
+- A full run may need free space roughly equal to the size of the source when files cannot
+  be cloned (different volume or non-APFS), since files are copied rather than moved.
 
 ## Tests
 
